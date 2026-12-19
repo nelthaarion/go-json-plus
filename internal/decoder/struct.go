@@ -454,9 +454,11 @@ func specialKeyBytes(w uint64) uint64 {
 	// instructions: a subtraction borrows from the next byte only at a byte which is found.
 	// A byte of a quote or a backslash is 0 in q or s, whose subtraction sets its top bit; the one of a control
 	// character sets the top bit of the subtraction of 0x20, and the one of a byte which is not ASCII is set.
+	// High input bytes already stop the scan. For ASCII, q and s have no
+	// high bits, so masking them out cannot affect the first match.
 	q := w ^ ('"' * lsb)
 	s := w ^ ('\\' * lsb)
-	return (((q - lsb) &^ q) | ((s - lsb) &^ s) | (w - 0x20*lsb) | w) & msb
+	return ((q - lsb) | (s - lsb) | (w - 0x20*lsb) | w) & msb
 }
 
 // keyEndBytes is specialKeyBytes for a key which may have bytes which are not ASCII: it has the top bit of the

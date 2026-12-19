@@ -116,14 +116,17 @@ func footprintObject(n int) []byte {
 
 // footprintSmall returns a small object, which differs by i.
 func footprintSmall(i int) []byte {
-	return []byte(fmt.Sprintf(`{"id":"%d","city":"Sao Paulo"}`, i))
+	return fmt.Appendf(nil, `{"id":"%d","city":"Sao Paulo"}`, i)
 }
 
 // footprintStream returns a stream of a string of long bytes, if long is not 0, and then n small objects.
 func footprintStream(long, n int) []byte {
 	var b bytes.Buffer
 	if long != 0 {
-		b.WriteString(`"` + strings.Repeat("x", long) + `"` + "\n")
+		b.WriteString(`"`)
+		b.WriteString(strings.Repeat("x", long))
+		b.WriteString(`"`)
+		b.WriteString("\n")
 	}
 	for i := 0; i < n; i++ {
 		b.Write(footprintSmall(i))

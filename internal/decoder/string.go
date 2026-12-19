@@ -180,7 +180,7 @@ func (d *stringDecoder) decodeStringField(ctx *RuntimeContext, start int64) (str
 	// loop below goes on from the byte it stops at, which is not read again.
 	for cursor+8 <= wordsEnd {
 		w := load64(buf, cursor)
-		if stop := keyEndBytes(w) | w&msb; stop != 0 {
+		if stop := specialKeyBytes(w); stop != 0 {
 			cursor += int64(bits.TrailingZeros64(stop) / 8)
 			if char(b, cursor) == '"' {
 				return ctx.makeString(buf[start:cursor]), cursor + 1, true, nil
@@ -308,7 +308,7 @@ func plainStringEnd(buf []byte, start int64) int64 {
 		w := load64(buf, cursor)
 		// keyEndBytes has no false bit before its first true one, and none at a byte which is not ASCII, which the top
 		// bits add: the first bit is the first byte which ends the plain bytes.
-		if stop := keyEndBytes(w) | w&msb; stop != 0 {
+		if stop := specialKeyBytes(w); stop != 0 {
 			cursor += int64(bits.TrailingZeros64(stop) / 8)
 			if buf[cursor] == '"' {
 				return cursor
